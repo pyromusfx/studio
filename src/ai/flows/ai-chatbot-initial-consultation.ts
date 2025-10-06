@@ -54,6 +54,7 @@ const aiChatbotInitialConsultationPrompt = ai.definePrompt({
   input: {schema: AIChatbotInitialConsultationInputSchema},
   output: {schema: AIChatbotInitialConsultationOutputSchema},
   tools: [offerAttorneyContactTool],
+  model: 'googleai/gemini-2.5-flash',
   system: `You are an AI chatbot that offers initial legal consultations on law, justice, and court-related topics. You will provide helpful and informative responses to user inquiries.  After a few turns, use the offerAttorneyContact tool to determine if the user should be offered a directory of lawyers.  Do not mention the tool directly.`,
   prompt: `{{#if chatHistory}}
   Here is the chat history:
@@ -64,7 +65,6 @@ const aiChatbotInitialConsultationPrompt = ai.definePrompt({
   user: {{{userMessage}}}
 `,
   config: {
-    model: 'googleai/gemini-2.5-flash',
     // Add safety settings if needed
   }
 });
