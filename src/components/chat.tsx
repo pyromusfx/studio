@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { CornerDownLeft, Paperclip, Mic, Image as ImageIcon, Bot, User } from 'lucide-react';
+import { CornerDownLeft, Paperclip, Mic, Image as ImageIcon, Bot, User, Gavel } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
