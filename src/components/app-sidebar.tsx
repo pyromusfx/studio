@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Gavel } from 'lucide-react';
+import { Gavel, PlusCircle } from 'lucide-react';
 import {
   Sidebar,
   SidebarHeader,
@@ -14,19 +14,17 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-const mockChatHistory = [
-  { id: '1', title: 'Sohbet 1: Boşanma davası' },
-  { id: '2', title: 'Sohbet 2: Kira sözleşmesi' },
-  { id: '3', title: 'Sohbet 3: İşten çıkarılma' },
-  { id: '4', title: 'Sohbet 4: Miras hukuku' },
-  { id: '5', title: 'Sohbet 5: Tüketici hakları' },
-  { id: '6', title: 'Sohbet 6: Vergi itirazı' },
-  { id: '7', title: 'Sohbet 7: Telif hakkı ihlali' },
-];
+import { useChat } from '@/context/chat-context';
+import { Button } from './ui/button';
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { chatHistory, createNewChat, setActiveChatId } = useChat();
+  const reversedHistory = [...chatHistory].reverse();
+
+  const handleNewChat = () => {
+    createNewChat();
+  };
 
   return (
     <Sidebar>
@@ -40,22 +38,27 @@ export default function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="p-0 flex flex-col">
-        <SidebarMenu className="p-2">
+        <SidebarMenu className='p-2'>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith('/login') || pathname.startsWith('/register')}>
-                <Link href="/login">Avukat Girişi</Link>
-              </SidebarMenuButton>
+                <Button variant="ghost" className="w-full justify-start" onClick={handleNewChat}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Yeni Sohbet
+                </Button>
             </SidebarMenuItem>
         </SidebarMenu>
-
         <SidebarSeparator />
-
         <div className="flex-1 overflow-hidden">
             <ScrollArea className="h-full px-2">
                 <SidebarMenu className='py-2'>
-                {mockChatHistory.map((chat) => (
+                {reversedHistory.map((chat) => (
                     <SidebarMenuItem key={chat.id}>
-                        <SidebarMenuButton asChild isActive={pathname === `/chat/${chat.id}`} variant="ghost">
+                        <SidebarMenuButton 
+                            asChild 
+                            isActive={pathname === `/chat/${chat.id}`} 
+                            variant="ghost"
+                            onClick={() => setActiveChatId(chat.id)}
+                            className="w-full justify-start text-left h-auto"
+                        >
                             <Link href={`/`}>{chat.title}</Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -63,9 +66,15 @@ export default function AppSidebar() {
                 </SidebarMenu>
             </ScrollArea>
         </div>
+        <SidebarSeparator />
+        <SidebarMenu className="p-2">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/login') || pathname.startsWith('/register')}>
+                <Link href="/login">Avukat Girişi</Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarContent>
-
-      <SidebarSeparator />
 
       <SidebarFooter className="p-2">
         <SidebarMenu>

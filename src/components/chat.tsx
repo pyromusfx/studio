@@ -12,22 +12,11 @@ import { getChatbotResponse } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { SidebarTrigger } from './ui/sidebar';
-
-type Message = {
-  role: 'user' | 'assistant';
-  content: string;
-  offerAttorneyContact?: boolean;
-};
+import { useChat } from '@/context/chat-context';
 
 export default function Chat() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: 'Merhaba! Ben LegalEase AI. Avukatlık, adliye ve mahkeme konularında size nasıl yardımcı olabilirim?',
-    }
-  ]);
+  const { activeChat, addMessage, isLoading, setIsLoading } = useChat();
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -38,32 +27,30 @@ export default function Chat() {
             viewport.scrollTop = viewport.scrollHeight;
         }
     }
-  }, [messages, isLoading]);
+  }, [activeChat?.messages, isLoading]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
-    const newUserMessage: Message = { role: 'user', content: input };
-    setMessages((prev) => [...prev, newUserMessage]);
+    const userMessageContent = input;
     setInput('');
+    addMessage({ role: 'user', content: userMessageContent });
     setIsLoading(true);
 
     try {
-      const chatHistory = messages.map(({ role, content }) => ({ role, content }));
+      const chatHistory = activeChat?.messages.map(({ role, content }) => ({ role, content })) || [];
       
       const response = await getChatbotResponse({
-        userMessage: input,
+        userMessage: userMessageContent,
         chatHistory: chatHistory,
       });
 
-      const newAssistantMessage: Message = {
+      addMessage({
         role: 'assistant',
         content: response.chatbotResponse,
         offerAttorneyContact: response.offerAttorneyContact,
-      };
-
-      setMessages((prev) => [...prev, newAssistantMessage]);
+      });
     } catch (error) {
       console.error('Error getting chatbot response:', error);
       toast({
@@ -71,11 +58,25 @@ export default function Chat() {
         title: "Hata",
         description: "Yapay zeka ile iletişim kurulamadı. Lütfen tekrar deneyin.",
       });
-      setMessages(prev => prev.slice(0, prev.length - 1));
+      // Logic to remove the user message on error can be handled in the context
     } finally {
       setIsLoading(false);
     }
   };
+  
+  if (!activeChat) {
+    return (
+        <div className="flex flex-col h-full bg-card md:rounded-lg shadow-sm items-center justify-center text-center">
+             <div className="flex items-center p-2 border-b md:hidden absolute top-0 w-full">
+                <SidebarTrigger />
+                <h1 className="font-headline text-lg font-semibold mx-auto">Avukata Sor</h1>
+            </div>
+            <Gavel className="h-16 w-16 text-primary mb-4" />
+            <h2 className="text-2xl font-headline font-semibold text-foreground">Yeni bir sohbet başlatın</h2>
+            <p className="text-muted-foreground">Yapay zeka asistanımızla hukuki konularda sohbet edin.</p>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col h-full bg-card md:rounded-lg shadow-sm">
@@ -85,7 +86,7 @@ export default function Chat() {
       </div>
       <ScrollArea className="flex-1" ref={scrollAreaRef}>
         <div className="p-4 md:p-6 space-y-6">
-          {messages.map((message, index) => (
+          {activeChat.messages.map((message, index) => (
             <div
               key={index}
               className={cn('flex items-end gap-3', {

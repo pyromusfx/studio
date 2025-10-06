@@ -1,4 +1,5 @@
 import Chat from '@/components/chat';
+import { Gavel } from 'lucide-react';
 
 export default function Home() {
   return (
